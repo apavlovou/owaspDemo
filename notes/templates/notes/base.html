@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notes</title>
+</head>
+<body>
+<h1><a href="/">Notes</a></h1>
+{% if user.is_authenticated %}
+<p>Logged in as {{ user.username }} | <a href="/logout/">Logout</a></p>
+{% else %}
+<p><a href="/login/">Login</a> | <a href="/register/">Register</a></p>
+{% endif %}
+<hr>
+{% block content %}{% endblock %}
+<hr>
+<p><small>{{ request.build_absolute_uri }}</small></p>
+</body>
+</html>
