@@ -1,0 +1,37 @@
+{% extends "notes/base.html" %}
+
+{% block content %}
+<h2>My notes</h2>
+
+<form method="get" action="/notes/search/">
+    <p>Search: <input type="text" name="q" value="{{ q }}">
+    <button type="submit">Search</button></p>
+</form>
+
+<form method="post" action="/notes/">
+    {% csrf_token %}
+    <p>Title: <input type="text" name="title"></p>
+    <p>Body: <textarea name="body" rows="4" cols="40"></textarea></p>
+    <p><button type="submit">Add note</button></p>
+</form>
+
+<hr>
+
+{% if notes %}
+<ul>
+    {% for note in notes %}
+    <li>
+        <b>{{ note.title }}</b> <small>{{ note.created }}</small><br>
+        {{ note.body }}<br>
+        <a href="/notes/{{ note.id }}/edit/">Edit</a>
+        <form method="post" action="/notes/{{ note.id }}/delete/" style="display:inline">
+            {% csrf_token %}
+            <button type="submit">Delete</button>
+        </form>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No notes.</p>
+{% endif %}
+{% endblock %}

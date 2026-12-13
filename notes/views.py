@@ -1,7 +1,10 @@
 from django.contrib.auth import login as auth_login, logout as auth_logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .models import Note
 
 
 def index(request):
@@ -56,3 +59,51 @@ def login_view(request):
 def logout_view(request):
     auth_logout(request)
     return redirect("index")
+
+
+@login_required
+def note_list(request):
+    if request.method == "POST":
+        title = request.POST.get("title", "")
+        body = request.POST.get("body", "")
+        if title and body:
+            Note.objects.create(owner=request.user, title=title, body=body)
+        return redirect("note_list")
+    notes = Note.objects.filter(owner=request.user).order_by("-created")
+    return render(request, "notes/note_list.html", {"notes": notes})
+
+
+@login_required
+def note_edit(request, note_id):
+    # FLAW 1: the owner is not checked, any logged in user can edit any note
+    note = Note.objects.get(pk=note_id)
+    # FIX 1: only find the note if it belongs to the current user
+    # note = get_object_or_404(Note, pk=note_id, owner=request.user)
+    if request.method == "POST":
+        note.title = request.POST.get("title", "")
+        note.body = request.POST.get("body", "")
+        note.save()
+        return redirect("note_list")
+    return render(request, "notes/note_form.html", {"note": note})
+
+
+@login_required
+def note_delete(request, note_id):
+    # FLAW 1: the owner is not checked, any logged in user can delete any note
+    note = Note.objects.get(pk=note_id)
+    # FIX 1: only find the note if it belongs to the current user
+    # note = get_object_or_404(Note, pk=note_id, owner=request.user)
+    note.delete()
+    return redirect("note_list")
+
+
+@login_required
+def note_search(request):
+    q = request.GET.get("q", "")
+    # FLAW 3: the search word is put straight into the SQL query
+    sql = ("SELECT * FROM notes_note WHERE owner_id = %d AND title LIKE '%%%s%%'"
+           % (request.user.id, q))
+    notes = Note.objects.raw(sql)
+    # FIX 3: let the ORM build a parameterized query
+    # notes = Note.objects.filter(owner=request.user, title__icontains=q)
+    return render(request, "notes/note_list.html", {"notes": notes, "q": q})
