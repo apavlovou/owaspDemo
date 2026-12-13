@@ -128,3 +128,29 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# FIX 5: write security events (e.g. failed logins) to security.log
+# LOGGING = {
+#     'version': 1,
+#     'disable_existing_loggers': False,
+#     'formatters': {
+#         'plain': {
+#             'format': '%(asctime)s %(levelname)s %(name)s %(message)s',
+#         },
+#     },
+#     'handlers': {
+#         'security_file': {
+#             'class': 'logging.FileHandler',
+#             'filename': BASE_DIR / 'security.log',
+#             'formatter': 'plain',
+#         },
+#     },
+#     'loggers': {
+#         'security': {
+#             'handlers': ['security_file'],
+#             'level': 'INFO',
+#             'propagate': False,
+#         },
+#     },
+# }

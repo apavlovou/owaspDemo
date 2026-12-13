@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
@@ -5,6 +7,8 @@ from django.core.cache import cache
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Note
+
+logger = logging.getLogger("security")
 
 
 def index(request):
@@ -51,6 +55,8 @@ def login_view(request):
             # cache.delete(fail_key)  # FIX 4
             return redirect("index")
         else:
+            # FIX 5: write failed logins to security.log so they can be noticed
+            # logger.warning("Failed login for user %s from %s", username, request.META.get("REMOTE_ADDR"))
             # cache.set(fail_key, cache.get(fail_key, 0) + 1, 300)  # FIX 4
             error = "Invalid username or password."
     return render(request, "notes/login.html", {"error": error})
